@@ -1,7 +1,7 @@
 use anyhow::Context;
 use anyhow::Result;
-use windows::core::HRESULT;
-use windows::Win32::Foundation::{BOOL, HWND, LPARAM, RECT};
+use windows::core::BOOL;
+use windows::Win32::Foundation::{E_ACCESSDENIED, HWND, LPARAM, RECT};
 use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GetSystemMetrics, GetWindowRect, GetWindowTextLengthW, GetWindowTextW, IsIconic,
     IsWindowVisible, IsZoomed, SetWindowPos, ShowWindow, SM_CXSCREEN, SM_CYSCREEN, SWP_NOACTIVATE,
@@ -139,14 +139,13 @@ unsafe extern "system" fn enum_window_callback(hwnd: HWND, _lparam: LPARAM) -> B
     }
 }
 
-const E_ACCESS_DENIED: HRESULT = HRESULT::from_win32(0x80070005);
 const TOP_LEFT_BOUND: i32 = 100;
 
 fn main() {
     match unsafe { EnumWindows(Some(enum_window_callback), LPARAM(0)) } {
         Ok(_) => (),
         Err(e) => match e.code() {
-            E_ACCESS_DENIED => eprintln!("Tip: Try running as administrator."),
+            E_ACCESSDENIED => eprintln!("Tip: Try running as administrator."),
             _ => (),
         },
     }
